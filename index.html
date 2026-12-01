@@ -204,6 +204,21 @@ const PW_DATA={
       {prod:"20% dcto en viajes (tope $10.000)",desc:"20% dcto con tope $10.000 por compra. Válido 21 jul–31 ago en www.turbus.cl. Solo línea Turbus, todos los destinos y horarios. Máximo 1 cupón por cliente al mes.",usos:93}
     ]
   }}
+,
+  "4a 2026":{fecha:"nov 2026 (fecha por confirmar)",partners:{
+    "Streat Burger":[
+      {prod:"40% dcto en combos (tope $10.000)",desc:"40% de descuento en todos los combos Streat Burger con tope $10.000 (simple, doble y veggie). 1 combo por código, personal e intransferible, un solo uso. Solo compras presenciales. No acumulable. Válido hasta agotar stock.",usos:436}
+    ],
+    "Juan Valdez":[
+      {prod:"Bebidas preparadas a $2.000",desc:"Todas las bebidas preparadas a $2.000, cualquier variedad y tamaño. Válido para 1 bebida, un solo uso por cliente. Código personal e intransferible. No acumulable. Válido hasta agotar stock.",usos:542}
+    ],
+    "Mirador SKY":[
+      {prod:"2x1 en entradas (200 entradas)",desc:"2x1 en entradas, limitado a 200 entradas. Código personal, intransferible y de un solo uso dentro de la vigencia. No acumulable ni canjeable por dinero.",usos:20}
+    ],
+    "Despegar":[
+      {prod:"Hasta $100.000 en paquetes y $50.000 en hoteles",desc:"Paquetes: 10% dcto, tope $100.000. Hoteles: 20% dcto, tope $50.000. Cupón de uso único en despegar.cl, app, call-center o tiendas, válido hasta el 29 de noviembre de 2026 o hasta agotar stock. Máximo un cupón por compra.",usos:20}
+    ]
+  }}
 };
 
 const EST_CFG={
@@ -294,18 +309,19 @@ const EST_DATA={
 const PARTNER_MES={
   "Ago-26":{partner:"KidZania",producto:"30% de descuento en entradas de niño y adulto",usos:180,clientes:57},
   "Sep-26":{partner:"Copec",producto:"Completo Palta Hass a $1.000",usos:2050,clientes:2034},
-  "Oct-26":{partner:"Palumbo",producto:"50% de descuento en Palumbo: manicure, pedicure, pestañas y depilación",usos:1359,clientes:691}
+  "Oct-26":{partner:"Palumbo",producto:"50% de descuento en Palumbo: manicure, pedicure, pestañas y depilación",usos:1359,clientes:691},
+  "Nov-26":{partner:"Palumbo",producto:"40% de descuento los días martes del mes, en toda la carta (tope $25.000)",usos:1169,clientes:1094}
 };
 const monthKey=m=>{const i=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"].indexOf(m.slice(0,3));return(2000+parseInt(m.slice(-2)))*12+i};
 
-const PW_ORDER=["1a 2025","2a 2025","3a 2025","1a 2026","2a 2026","3a 2026"];
+const PW_ORDER=["1a 2025","2a 2025","3a 2025","1a 2026","2a 2026","3a 2026","4a 2026"];
 const EST_PARTNERS=["RINCON DEL JUMBO","CABIFY","COPEC","CENCO MALLS"];
 const MONTH_ORDER=["Mar-25","Abr-25","May-25","Jun-25","Jul-25","Ago-25","Sep-25","Oct-25","Nov-25","Dic-25","Ene-26","Feb-26","Mar-26","Abr-26","May-26","Jun-26","Jul-26","Ago-26","Sep-26","Oct-26"];
 const PW_PALETTE=["#C5ECC4","#8DD98C","#3CC13B","#27A026","#1A7A19"];
 const PARTNER_COLORS=["#3CC13B","#27A026","#1A7A19","#0F5210","#8DD98C","#C5ECC4","#6B3A2A","#0097C4","#7B3FAF","#185FA5"];
 const YEARS=["2025","2026"];
 
-let selPWs=new Set(["3a 2026"]),selPartner="RINCON DEL JUMBO",selMonths=new Set(MONTH_ORDER),selYears=new Set(YEARS),pwC=null,eC=null;
+let selPWs=new Set(["4a 2026"]),selPartner="RINCON DEL JUMBO",selMonths=new Set(MONTH_ORDER),selYears=new Set(YEARS),pwC=null,eC=null;
 let selPOM=Object.keys(PARTNER_MES).sort((a,b)=>monthKey(a)-monthKey(b)).pop()||null;
 const fmt=n=>(n===null||n===undefined||isNaN(n))?"–":Math.round(n).toLocaleString("es-CL");
 const ptotal=pw=>Object.values(PW_DATA[pw].partners).flatMap(p=>p).reduce((s,x)=>s+x.usos,0);
