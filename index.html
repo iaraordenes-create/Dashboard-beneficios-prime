@@ -88,7 +88,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;ba
     <div class="hdr-cenco">jumbo</div>
     <div class="hdr-prime">prime<span class="hdr-dot">·</span></div>
   </div>
-  <div class="hdr-badge">Data real · Oct-26</div>
+  <div class="hdr-badge">Data real · Nov-26</div>
 </div>
 <div class="kbar" id="kpi-bar"></div>
 <div class="main">
@@ -127,7 +127,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;ba
     <div id="partner-mes"></div>
   </div>
 </div>
-<div class="footer">Jumbo Prime · Dashboard Alianzas Loyalty · Oct-26</div>
+<div class="footer">Jumbo Prime · Dashboard Alianzas Loyalty · Nov-26</div>
 <script>
 const PW_DATA={
   "1a 2025":{fecha:"Mayo 2025",partners:{
@@ -249,7 +249,8 @@ const EST_DATA={
     "Jul-26":{usos:55201,base:170853,pen:0.1781,cli:30429,upc:1.81,mom:0.0993},
     "Ago-26":{usos:65328,base:176040,pen:0.1949,cli:34317,upc:1.90,mom:0.1835},
     "Sep-26":{usos:59679,base:176328,pen:0.1869,cli:32961,upc:1.81,mom:-0.0865},
-    "Oct-26":{usos:66739,base:180000,pen:0.1979,cli:35619,upc:1.87,mom:0.1183}
+    "Oct-26":{usos:66739,base:180000,pen:0.1979,cli:35619,upc:1.87,mom:0.1183},
+    "Nov-26":{usos:66176,base:198260,pen:0.1838,cli:36441,upc:1.82,mom:-0.0084}
   }},
   "CABIFY":{color:"#7B3FAF",data:{
     "Mar-25":{usos:6186,base:114161,pen:0.0146,cli:1663,upc:3.72,mom:null},
@@ -271,7 +272,8 @@ const EST_DATA={
     "Jul-26":{usos:17653,base:170853,pen:0.0336,cli:5739,upc:3.08,mom:0.0746},
     "Ago-26":{usos:18215,base:176040,pen:0.0340,cli:5988,upc:3.04,mom:0.0318},
     "Sep-26":{usos:19837,base:176328,pen:0.0370,cli:6519,upc:3.04,mom:0.0890},
-    "Oct-26":{usos:19025,base:180000,pen:0.0342,cli:6149,upc:3.09,mom:-0.0409}
+    "Oct-26":{usos:19025,base:180000,pen:0.0342,cli:6149,upc:3.09,mom:-0.0409},
+    "Nov-26":{usos:19786,base:198260,pen:0.0333,cli:6605,upc:3.00,mom:0.0400}
   }},
   "COPEC":{color:"#185FA5",data:{
     "Nov-25":{usos:17446,base:132118,pen:0.0819,cli:10818,upc:1.61,mom:null},
@@ -285,7 +287,8 @@ const EST_DATA={
     "Jul-26":{usos:54497,base:170853,pen:0.1756,cli:30000,upc:1.82,mom:-0.2405},
     "Ago-26":{usos:56055,base:176040,pen:0.1761,cli:31003,upc:1.81,mom:0.0286},
     "Sep-26":{usos:57288,base:176328,pen:0.1811,cli:31927,upc:1.79,mom:0.0220},
-    "Oct-26":{usos:65027,base:180000,pen:0.1840,cli:33112,upc:1.96,mom:0.1351}
+    "Oct-26":{usos:65027,base:180000,pen:0.1840,cli:33112,upc:1.96,mom:0.1351},
+    "Nov-26":{usos:95653,base:198260,pen:0.1984,cli:39344,upc:2.43,mom:0.4710}
   }},
   "CENCO MALLS":{color:"#0097C4",data:{
     "Nov-25":{usos:4918,base:25470,pen:0.1931,cli:4918,upc:1.0,mom:null},
@@ -299,7 +302,8 @@ const EST_DATA={
     "Jul-26":{usos:13721,base:46423,pen:0.2872,cli:13331,upc:1.03,mom:0.2511},
     "Ago-26":{usos:14492,base:47547,pen:0.2988,cli:14205,upc:1.02,mom:0.0562},
     "Sep-26":{usos:13791,base:49974,pen:0.2737,cli:13676,upc:1.01,mom:-0.0484},
-    "Oct-26":{usos:24808,base:54053,pen:0.2888,cli:15608,upc:1.59,mom:0.7989}
+    "Oct-26":{usos:24808,base:54053,pen:0.2888,cli:15608,upc:1.59,mom:0.7989},
+    "Nov-26":{usos:21966,base:56946,pen:0.2941,cli:16749,upc:1.31,mom:-0.1146}
   }}
 };
 
@@ -316,7 +320,7 @@ const monthKey=m=>{const i=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep
 
 const PW_ORDER=["1a 2025","2a 2025","3a 2025","1a 2026","2a 2026","3a 2026","4a 2026"];
 const EST_PARTNERS=["RINCON DEL JUMBO","CABIFY","COPEC","CENCO MALLS"];
-const MONTH_ORDER=["Mar-25","Abr-25","May-25","Jun-25","Jul-25","Ago-25","Sep-25","Oct-25","Nov-25","Dic-25","Ene-26","Feb-26","Mar-26","Abr-26","May-26","Jun-26","Jul-26","Ago-26","Sep-26","Oct-26"];
+const MONTH_ORDER=["Mar-25","Abr-25","May-25","Jun-25","Jul-25","Ago-25","Sep-25","Oct-25","Nov-25","Dic-25","Ene-26","Feb-26","Mar-26","Abr-26","May-26","Jun-26","Jul-26","Ago-26","Sep-26","Oct-26","Nov-26"];
 const PW_PALETTE=["#C5ECC4","#8DD98C","#3CC13B","#27A026","#1A7A19"];
 const PARTNER_COLORS=["#3CC13B","#27A026","#1A7A19","#0F5210","#8DD98C","#C5ECC4","#6B3A2A","#0097C4","#7B3FAF","#185FA5"];
 const YEARS=["2025","2026"];
