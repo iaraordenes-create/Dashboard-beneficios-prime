@@ -112,6 +112,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;ba
     <div class="flbl">Ver partner</div>
     <div class="ptabs" id="est-tabs"></div>
     <div class="hint-box" id="est-hint"></div>
+    <div class="flbl">Línea del gráfico</div>
+    <div class="ybtns" id="line-btns"></div>
     <div class="flbl">Año</div>
     <div class="ybtns" id="yr-btns"></div>
     <div class="flbl">Mes</div>
@@ -314,7 +316,7 @@ const PARTNER_MES={
   "Ago-26":{partner:"KidZania",producto:"30% de descuento en entradas de niño y adulto",usos:180,clientes:57},
   "Sep-26":{partner:"Copec",producto:"Completo Palta Hass a $1.000",usos:2050,clientes:2034},
   "Oct-26":{partner:"Palumbo",producto:"50% de descuento en Palumbo: manicure, pedicure, pestañas y depilación",usos:1359,clientes:691},
-  "Nov-26":{partner:"Margó",producto:"40% de descuento los días martes del mes, en toda la carta (tope $25.000)",usos:1169,clientes:1094}
+  "Nov-26":{partner:"Margó",producto:"40% de descuento los días martes del mes, en toda la carta (tope $25.000)",usos:1887,clientes:1710}
 };
 const monthKey=m=>{const i=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"].indexOf(m.slice(0,3));return(2000+parseInt(m.slice(-2)))*12+i};
 
@@ -327,7 +329,21 @@ const YEARS=["2025","2026"];
 
 let selPWs=new Set(["4a 2026"]),selPartner="RINCON DEL JUMBO",selMonths=new Set(MONTH_ORDER),selYears=new Set(YEARS),pwC=null,eC=null;
 let selPOM=Object.keys(PARTNER_MES).sort((a,b)=>monthKey(a)-monthKey(b)).pop()||null;
+
+/* Selector de línea del gráfico estructural */
+let lineMode="pen";
+const LINE_OPTS=[["pen","Penetración %"],["upc","Usos por cliente"],["both","Ambas"]];
+function bLine(){const c=document.getElementById("line-btns");c.innerHTML="";LINE_OPTS.forEach(([k,l])=>{const b=document.createElement("button");b.className="ybtn"+(lineMode===k?" on":"");b.textContent=l;b.onclick=()=>{lineMode=k;bLine();rEst()};c.appendChild(b)})}
+
 const fmt=n=>(n===null||n===undefined||isNaN(n))?"–":Math.round(n).toLocaleString("es-CL");
+const fmtPP=x=>(x>=0?"+":"")+x.toFixed(1).replace(".",",")+" pp";
+/* Variación de penetración en puntos porcentuales vs mes calendario anterior */
+const ppVar=(p,m)=>{
+  const i=MONTH_ORDER.indexOf(m),prev=MONTH_ORDER[i-1];
+  const a=EST_DATA[p].data[m],b=prev&&EST_DATA[p].data[prev];
+  if(!a||!b||a.pen==null||b.pen==null)return null;
+  return{pp:(a.pen-b.pen)*100,prev};
+};
 const ptotal=pw=>Object.values(PW_DATA[pw].partners).flatMap(p=>p).reduce((s,x)=>s+x.usos,0);
 const ppartner=(pw,p)=>PW_DATA[pw].partners[p]?PW_DATA[pw].partners[p].reduce((s,x)=>s+x.usos,0):0;
 
@@ -425,29 +441,51 @@ function rPW(){
 
 function rEst(){
   const p=selPartner,color=EST_DATA[p].color,cfg=EST_CFG[p];
+  const showPen=lineMode!=="upc",showUpc=lineMode!=="pen";
   document.getElementById("est-hint").innerHTML=cfg.hint;
   const months=getM().filter(m=>EST_DATA[p].data[m]);
-  document.getElementById("est-leg").innerHTML=`<span class="leg-i"><span class="leg-sq" style="background:${color}"></span>${cfg.labelUsos}</span><span class="leg-i"><span class="leg-sq" style="background:${color};opacity:.35"></span>${cfg.labelCli}</span><span class="leg-i"><span class="leg-line" style="background:#E8580D"></span>${cfg.labelUpc}</span>`;
+  document.getElementById("est-leg").innerHTML=
+    `<span class="leg-i"><span class="leg-sq" style="background:${color}"></span>${cfg.labelUsos}</span>`+
+    `<span class="leg-i"><span class="leg-sq" style="background:${color};opacity:.35"></span>${cfg.labelCli}</span>`+
+    (showPen?`<span class="leg-i"><span class="leg-line" style="background:#E8580D"></span>${cfg.labelPen}</span>`:'')+
+    (showUpc?`<span class="leg-i"><span class="leg-line" style="background:#1A1A1A"></span>${cfg.labelUpc}</span>`:'');
   const ctx=document.getElementById("est-chart").getContext("2d");if(eC)eC.destroy();
   if(!months.length){document.getElementById("est-det").innerHTML='<div class="empty">Sin datos en el período seleccionado</div>';return}
-  eC=new Chart(ctx,{data:{labels:months,datasets:[
-    {type:"bar",label:cfg.labelUsos,data:months.map(m=>EST_DATA[p].data[m]?.usos||null),backgroundColor:color+"CC",borderRadius:3,borderSkipped:false,yAxisID:"y",order:2},
-    {type:"bar",label:cfg.labelCli,data:months.map(m=>EST_DATA[p].data[m]?.cli||null),backgroundColor:color+"33",borderRadius:3,borderSkipped:false,yAxisID:"y",order:3},
-    {type:"line",label:cfg.labelUpc,data:months.map(m=>EST_DATA[p].data[m]?.upc||null),borderColor:"#E8580D",backgroundColor:"transparent",tension:.35,pointRadius:3,pointHoverRadius:5,borderWidth:2.5,yAxisID:"y2",spanGaps:true,order:1}
-  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:"index",intersect:false,callbacks:{label:v=>`${v.dataset.label}: ${v.dataset.yAxisID==="y2"?v.raw.toFixed(2):fmt(v.raw)}`}}},scales:{x:{grid:{display:false},ticks:{font:{size:9},color:"#888",autoSkip:true,maxTicksLimit:12,maxRotation:35}},y:{position:"left",grid:{color:"#f5f5f5"},ticks:{font:{size:9},color:"#888",callback:v=>v>=1000?(v/1000).toFixed(0)+"k":v}},y2:{position:"right",grid:{display:false},ticks:{font:{size:9},color:"#E8580D",callback:v=>v.toFixed(1)},title:{display:true,text:cfg.labelUpc,font:{size:9},color:"#E8580D"}}}}});
-  const lM=months[months.length-1],d=EST_DATA[p].data[lM];
+  const D=EST_DATA[p].data;
+  const datasets=[
+    {type:"bar",label:cfg.labelUsos,data:months.map(m=>D[m]?.usos||null),backgroundColor:color+"CC",borderRadius:3,borderSkipped:false,yAxisID:"y",order:3},
+    {type:"bar",label:cfg.labelCli,data:months.map(m=>D[m]?.cli||null),backgroundColor:color+"33",borderRadius:3,borderSkipped:false,yAxisID:"y",order:4}
+  ];
+  if(showPen)datasets.push({type:"line",label:cfg.labelPen,data:months.map(m=>D[m]?.pen!=null?D[m].pen*100:null),borderColor:"#E8580D",backgroundColor:"transparent",tension:.35,pointRadius:3,pointHoverRadius:5,borderWidth:2.5,yAxisID:"y2",spanGaps:true,order:1});
+  if(showUpc)datasets.push({type:"line",label:cfg.labelUpc,data:months.map(m=>D[m]?.upc||null),borderColor:"#1A1A1A",backgroundColor:"transparent",borderDash:[5,4],tension:.35,pointRadius:3,pointHoverRadius:5,borderWidth:2,yAxisID:"y3",spanGaps:true,order:2});
+  eC=new Chart(ctx,{data:{labels:months,datasets},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:"index",intersect:false,callbacks:{label:v=>{
+      if(v.raw==null)return`${v.dataset.label}: –`;
+      if(v.dataset.yAxisID==="y2"){
+        const r=ppVar(p,months[v.dataIndex]);
+        return`${v.dataset.label}: ${v.raw.toFixed(1)}%`+(r?` (${fmtPP(r.pp)})`:'');
+      }
+      if(v.dataset.yAxisID==="y3")return`${v.dataset.label}: ${v.raw.toFixed(2)}`;
+      return`${v.dataset.label}: ${fmt(v.raw)}`}}}},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:9},color:"#888",autoSkip:true,maxTicksLimit:12,maxRotation:35}},
+      y:{position:"left",grid:{color:"#f5f5f5"},ticks:{font:{size:9},color:"#888",callback:v=>v>=1000?(v/1000).toFixed(0)+"k":v}},
+      y2:{display:showPen,position:"right",grid:{display:false},beginAtZero:true,ticks:{font:{size:9},color:"#E8580D",callback:v=>v.toFixed(0)+"%"},title:{display:true,text:cfg.labelPen,font:{size:9},color:"#E8580D"}},
+      y3:{display:showUpc,position:"right",grid:{display:false},ticks:{font:{size:9},color:"#1A1A1A",callback:v=>v.toFixed(1)},title:{display:true,text:cfg.labelUpc,font:{size:9},color:"#1A1A1A"}}
+    }}});
+  const lM=months[months.length-1],d=D[lM];
   document.getElementById("est-det-title").textContent=`Detalle ${lM} · ${p}`;
   document.getElementById("est-det").innerHTML=`<div class="pmetrics">
     <div class="pmet"><div class="pmet-l">${cfg.labelUsos}</div><div class="pmet-v" style="color:${color}">${fmt(d.usos)}</div></div>
     <div class="pmet"><div class="pmet-l">${cfg.labelBase}</div><div class="pmet-v">${fmt(d.base)}</div></div>
-    <div class="pmet"><div class="pmet-l">${cfg.labelPen}</div><div class="pmet-v">${d.pen!=null?(d.pen*100).toFixed(1)+'%':'–'}</div></div>
+    <div class="pmet"><div class="pmet-l">${cfg.labelPen}</div><div class="pmet-v">${d.pen!=null?(d.pen*100).toFixed(1)+'%':'–'}</div>${(()=>{const r=ppVar(p,lM);return r?`<div style="font-size:10px;font-weight:600;margin-top:2px;color:${r.pp>=0?'#27A026':'#C0392B'}">${fmtPP(r.pp)} vs ${r.prev}</div>`:`<div style="font-size:10px;margin-top:2px;color:#888">sin mes anterior</div>`})()}</div>
     <div class="pmet"><div class="pmet-l">${cfg.labelCli}</div><div class="pmet-v">${fmt(d.cli)}</div></div>
     <div class="pmet"><div class="pmet-l">${cfg.labelUpc}</div><div class="pmet-v">${d.upc!=null?d.upc.toFixed(2):'–'}</div></div>
     <div class="pmet"><div class="pmet-l">MoM</div><div class="pmet-v" style="color:${d.mom!=null?(d.mom>=0?'#27A026':'#C0392B'):'#888'}">${d.mom!=null?((d.mom>=0?'+':'')+(d.mom*100).toFixed(1)+'%'):'–'}</div></div>
   </div>`;
 }
 
-buildKPIs();bPW();bEstTabs();bYears();bMonths();rPW();rEst();bPOM();rPOM();
+buildKPIs();bPW();bEstTabs();bYears();bMonths();bLine();rPW();rEst();bPOM();rPOM();
 </script>
 </body>
 </html>
